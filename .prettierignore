@@ -4,3 +4,4 @@ PROJECT_SPEC.md
 ROADMAP.md
 START_HERE.md
 pnpm-lock.yaml
+packages/db/drizzle/meta/

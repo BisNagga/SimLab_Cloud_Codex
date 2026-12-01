@@ -16,6 +16,20 @@ jobs:
     timeout-minutes: 20
     env:
       NEXT_TELEMETRY_DISABLED: "1"
+    services:
+      postgres:
+        image: docker.io/library/postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+        env:
+          POSTGRES_DB: simlab_test
+          POSTGRES_USER: simlab_test
+          POSTGRES_PASSWORD: simlab-integration-only
+        ports:
+          - 127.0.0.1::5432/tcp
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U simlab_test -d simlab_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
     steps:
       - name: Obter código e histórico
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -63,6 +77,15 @@ jobs:
 
       - name: Executar testes
         run: pnpm test
+
+      - name: Verificar consistência das migrações
+        run: pnpm --filter @simlab/db --fail-if-no-match run db:check
+
+      - name: Executar integração com PostgreSQL
+        env:
+          SIMLAB_DB_ENV: test
+          SIMLAB_DATABASE_URL: postgresql://simlab_test:simlab-integration-only@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/simlab_test
+        run: pnpm test:integration
 
       - name: Compilar aplicações
         run: pnpm build

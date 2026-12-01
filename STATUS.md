@@ -1,17 +1,32 @@
 # Status do projeto
 
-Versão alvo: 0.1.0
-Status: gate técnico da Foundation aprovado. Integração em `main` aguarda revisão.
-Última tarefa: F03, CI hospedada e proteção da `main` verificadas no pull request #1.
+Versão alvo: 0.2.0
+Status: em desenvolvimento
+Última tarefa: C01, persistência Core validada em PostgreSQL 17.12 isolado.
 
 ## Tarefas
+
+- [x] C01 — schema, migrações, PostgreSQL 17 isolado e fixtures sintéticas.
+- [ ] C02 — identidade OIDC de teste, perfil mínimo, RBAC e autorização por objeto.
+- [ ] C03 — configuração, erros, request IDs, OpenAPI e paginação.
+
+## Evidências de C01
+
+- Instalação congelada em cópia limpa com Node.js 24.23.0 e pnpm 10.34.9. SHA-256 do lockfile antes e depois — `85f6fb3f75d86d37ee331c2940f6dc1dc580080e12e1eacaffe82c0b190d2d85`.
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build` passaram. A suíte de web e API aprovou 4 testes.
+- `pnpm test:integration` aprovou 5 testes em PostgreSQL 17.12 real, em base descartável, incluindo migração e seed concorrentes. `pnpm db:migrate` e `pnpm db:seed` passaram duas vezes em outra base descartável. A contagem final foi de uma entrada de migração, dois perfis e uma resposta.
+- `db:generate --name=core_schema` com Drizzle Kit gerou a primeira migração. A reexecução preservou o SQL, o journal e o snapshot byte a byte. `db:check` passou.
+- A primeira auditoria sinalizou um alerta moderado em esbuild transitivo. Após o override restrito, `pnpm audit` passou sem achados. O actionlint aprovou o workflow e o Syft gerou SBOM local com 600 componentes. O workflow da v0.2.0 será validado no GitHub quando o candidato Core for enviado para revisão.
+- As verificações e o escopo da fase estão nas [evidências da v0.2.0](docs/releases/0.2.0.md) e no [ADR 0004](docs/adr/0004-schema-e-migracoes-core.md).
+
+## Foundation v0.1.0 — aprovada e integrada
 
 - [x] F01 — inspeção, preservação dos arquivos e ADR de stack e domínio.
 - [x] F02 — workspace pnpm, TypeScript estrito, aplicações mínimas, lint e formatação.
 - [x] F03 — CI hospedada aprovada no pull request, incluindo segurança e SBOM. Proteção da `main` confirmada via API e pelo bloqueio do PR sem aprovação.
 - [x] F04 — README, changelog, status, convenção de commits e variáveis fictícias.
 
-## Evidências
+## Evidências da Foundation
 
 - Ambiente em 2026-12-01 — Windows x64, PowerShell, Node.js 24.23.0, Corepack 0.36.0 e pnpm 10.34.9. Instalação portátil do Node.js verificada por SHA-256, com seleção das ferramentas pelo `PATH` da sessão.
 - `git status --short --branch` confirmou a ausência inicial de repositório. `git init -b main` inicializou o Git localmente. Os cinco documentos de planejamento foram preservados.
@@ -23,15 +38,18 @@ Status: gate técnico da Foundation aprovado. Integração em `main` aguarda rev
 - Retomada de F03 em 2026-12-01. `gh api user` confirmou autenticação com a sessão local do Git. A consulta a repositórios acessíveis com SimLab no nome não retornou candidatos. A revisão dos 39 arquivos candidatos ao primeiro commit confirmou as exclusões de credenciais, arquivos de ambiente reais, dependências instaladas e artefatos gerados.
 - GitHub Actions no Ubuntu 24.04 concluiu com sucesso a execução de referência do evento `pull_request` para `80a2493f16e3f054d077fe2a6270563ad660ec01`, incluindo a publicação do artefato CycloneDX. [Execução 46749428852](https://github.com/BisNagga/SimLab_Cloud_Codex/actions/runs/46749428852)
 - `gh pr checks 1 --required` mostrou `Verificações do projeto` como obrigatório e aprovado. `gh pr view 1` confirmou o PR aberto e pronto, com `REVIEW_REQUIRED` e `BLOCKED` mesmo com CI verde. [PR #1](https://github.com/BisNagga/SimLab_Cloud_Codex/pull/1) · [Verificações da revisão atual](https://github.com/BisNagga/SimLab_Cloud_Codex/pull/1/checks)
+- A Foundation foi integrada em `2e499a6118047eef3bea4db4bb29d1885f050221`. O workflow do push na `main` passou após o merge. [PR #1](https://github.com/BisNagga/SimLab_Cloud_Codex/pull/1) · [CI da main](https://github.com/BisNagga/SimLab_Cloud_Codex/actions/runs/46753143410)
 
 ## Bloqueios e decisões
 
-- O repositório público [BisNagga/SimLab_Cloud_Codex](https://github.com/BisNagga/SimLab_Cloud_Codex) foi criado por autorização explícita. `git remote -v` confirmou `origin` por HTTPS. A `main` foi inicializada com um commit vazio de base e a Foundation foi enviada pelo PR. A proteção exige uma aprovação, invalida aprovações obsoletas e exige o check do aplicativo GitHub Actions em modo estrito, inclusive para administradores.
+- O repositório público [BisNagga/SimLab_Cloud_Codex](https://github.com/BisNagga/SimLab_Cloud_Codex) foi criado por autorização explícita. `git remote -v` confirmou `origin` por HTTPS. A `main` foi inicializada com um commit vazio de base e a Foundation foi enviada pelo PR. Para o projeto individual, o responsável autorizou zero aprovações exigidas no GitHub. A `main` continua protegida com pull request obrigatório e check do GitHub Actions em modo estrito, inclusive para administradores. [ADR 0003](docs/adr/0003-integracao-projeto-individual.md)
 - A compatibilidade ESLint 10 e Next.js 16.4.6 foi verificada na execução. Alguns plugins transitivos ainda declaram pares até ESLint 9. O aviso e a decisão estão no [ADR 0002](docs/adr/0002-validacao-da-fundacao.md).
 - A verificação de escopo abrangeu as duas rotas de saúde, a página inicial, os manifestos e a configuração de ambiente. A Foundation tem conteúdo educacional estático e probes, sem coleta de dados, persistência ou integrações financeiras. A validação usou recursos locais e a CI hospedada. Nenhuma infraestrutura paga foi criada.
 
 ## Próxima ação
 
-Ao receber `continuar`, reler este arquivo e `git status --short --branch`. Verificar a revisão e a integração do PR #1 na `main` antes de iniciar C01 da v0.2.0. Na verificação, nenhum outro colaborador com permissão de escrita estava cadastrado. O PR precisa de uma aprovação elegível.
+Meta registrada no Codex — evoluir até a v1.0.0 na ordem do [roadmap](ROADMAP.md), com os critérios de aceite e as evidências de cada versão.
+
+Ao receber `continuar`, reler este arquivo e `git status --short --branch`. Na branch local `core/c01`, retomar pela C02 — identidade OIDC testável, perfil mínimo, RBAC e autorização por objeto. A v0.2.0 será aprovada quando C02, C03 e o gate da versão estiverem verificados.
 
 Veja [as evidências da Foundation](docs/releases/0.1.0.md).
