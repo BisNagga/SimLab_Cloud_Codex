@@ -2,12 +2,12 @@
 
 Versão alvo: 0.2.0
 Status: em desenvolvimento
-Última tarefa: C01, persistência Core validada em PostgreSQL 17.12 isolado.
+Última tarefa: C02, identidade, perfil e autorização validados localmente.
 
 ## Tarefas
 
 - [x] C01 — schema, migrações, PostgreSQL 17 isolado e fixtures sintéticas.
-- [ ] C02 — identidade OIDC de teste, perfil mínimo, RBAC e autorização por objeto.
+- [x] C02 — identidade OIDC de teste, perfil mínimo, RBAC e autorização por objeto.
 - [ ] C03 — configuração, erros, request IDs, OpenAPI e paginação.
 
 ## Evidências de C01
@@ -18,6 +18,14 @@ Status: em desenvolvimento
 - `db:generate --name=core_schema` com Drizzle Kit gerou a primeira migração. A reexecução preservou o SQL, o journal e o snapshot byte a byte. `db:check` passou.
 - A primeira auditoria sinalizou um alerta moderado em esbuild transitivo. Após o override restrito, `pnpm audit` passou sem achados. O actionlint aprovou o workflow e o Syft gerou SBOM local com 600 componentes. O workflow da v0.2.0 será validado no GitHub quando o candidato Core for enviado para revisão.
 - As verificações e o escopo da fase estão nas [evidências da v0.2.0](docs/releases/0.2.0.md) e no [ADR 0004](docs/adr/0004-schema-e-migracoes-core.md).
+
+## Evidências de C02
+
+- `pnpm install --frozen-lockfile` passou em cópia limpa. O SHA-256 do lockfile permaneceu `63b2c543216c251a13f1978ea258570dd0db400c15ece54606f591528c5bb537`.
+- `pnpm format:check`, `pnpm lint`, `pnpm build`, `pnpm typecheck` e `pnpm test` passaram em cópia limpa. A suíte regular aprovou 11 testes, com API e web.
+- `pnpm test:integration` aprovou 17 testes em PostgreSQL 17.12 isolado. Foram 5 de banco e 12 de identidade e autorização via HTTP real e JWKS sintético. A primeira execução unitária usava um filtro amplo e descobriu a integração sem as variáveis de banco. O filtro explícito corrigiu a separação entre as suítes.
+- A API compilada também foi exercitada com JWT sintético, provisionamento concorrente e RBAC. `pnpm audit` e `pnpm audit --audit-level high` passaram sem achados. O Syft gerou a SBOM local CycloneDX 1.7 com 620 componentes.
+- As decisões de identidade e privacidade estão no [ADR 0005](docs/adr/0005-identidade-core.md). A execução hospedada de Core permanece pendente.
 
 ## Foundation v0.1.0 — aprovada e integrada
 
@@ -50,6 +58,6 @@ Status: em desenvolvimento
 
 Meta registrada no Codex — evoluir até a v1.0.0 na ordem do [roadmap](ROADMAP.md), com os critérios de aceite e as evidências de cada versão.
 
-Ao receber `continuar`, reler este arquivo e `git status --short --branch`. Na branch local `core/c01`, retomar pela C02 — identidade OIDC testável, perfil mínimo, RBAC e autorização por objeto. A v0.2.0 será aprovada quando C02, C03 e o gate da versão estiverem verificados.
+Ao receber `continuar`, reler este arquivo e `git status --short --branch`. Na branch local `core/c01`, retomar pela C03 — validação da configuração, erros e request IDs, OpenAPI e paginação padrão. A v0.2.0 será aprovada quando C03 e o gate da versão estiverem verificados.
 
 Veja [as evidências da Foundation](docs/releases/0.1.0.md).

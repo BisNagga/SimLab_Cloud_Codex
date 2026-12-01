@@ -45,6 +45,12 @@ pnpm db:seed
 
 Para `pnpm test:integration`, exporte `SIMLAB_DB_ENV=test` e a URL da base de manutenção `simlab_test` de um cluster de teste isolado. A role do teste precisa de `CREATEDB`. A suíte cria uma base descartável com nome único, valida banco vazio e reaplicação, e remove apenas o banco que criou ao encerrar. A CI fornece um PostgreSQL 17.12 descartável para esse teste.
 
+## Identidade e perfil
+
+Para habilitar `/api/v1/me`, exporte `SIMLAB_OIDC_ISSUER`, `SIMLAB_OIDC_AUDIENCE`, `SIMLAB_OIDC_JWKS_URL` e `SIMLAB_DATABASE_URL` no mesmo shell. Aplique `pnpm db:migrate` ao PostgreSQL de desenvolvimento antes de iniciar a API. Emissor e URL do JWKS usam HTTPS. Os testes de integração usam um emissor sintético em loopback com chaves geradas em memória. [`.env.example`](.env.example)
+
+Envie um access token JWT RS256 do tipo `at+jwt` para a audiência da API no cabeçalho `Authorization: Bearer <token>`. `GET /api/v1/me` devolve o perfil do titular autenticado. `PATCH /api/v1/me` aceita `displayName` ou `locale`. O identificador e os papéis do perfil são definidos pelo servidor. O subject do token vincula o perfil ao titular. As rotas de saúde continuam disponíveis no modo local básico.
+
 ## Verificações
 
 ```sh

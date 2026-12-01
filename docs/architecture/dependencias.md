@@ -43,3 +43,13 @@ A revisão técnica de C01 usou os metadados das versões exatas, o lockfile e a
 
 - A linha PostgreSQL 17 e o par estável Drizzle foram conferidos antes da instalação. A oferta regional da AWS será verificada na fase Cloud. [PostgreSQL 17.12](https://www.postgresql.org/docs/17/release-17-12.html) · [RDS PostgreSQL](https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-versions.html) · [Releases do Drizzle](https://github.com/drizzle-team/drizzle-orm/releases)
 - O lockfile inicial de C01 sinalizou severidade moderada no esbuild 0.18.20, transitivo do carregador do Drizzle Kit. Aplicamos um override restrito ao esbuild do `@esbuild-kit/core-utils@3.3.2` para 0.25.12, a versão já usada pelo Drizzle Kit. A auditoria do lockfile corrigido retornou sem vulnerabilidades conhecidas. Os avisos de depreciação do carregador permanecem e devem ser reavaliados em uma atualização estável do Drizzle. [Aviso de segurança](https://github.com/advisories/GHSA-67mh-4wv8-2f99)
+
+## Adições da v0.2.0 — C02
+
+| Componente         | Versão | Licença | Justificativa                                           |
+| ------------------ | ------ | ------- | ------------------------------------------------------- |
+| jose               | 6.2.19 | MIT     | Verificação criptográfica de access tokens JWT com JWKS |
+| Supertest          | 7.3.2  | MIT     | Teste do limite HTTP com NestJS e serviços locais reais |
+| `@types/supertest` | 7.2.1  | MIT     | Tipagem dos testes HTTP                                 |
+
+A API usa o pacote interno `@simlab/db` via `workspace:*` e Drizzle ORM 0.45.4 para consultar perfis. As versões exatas e as licenças foram conferidas no registro. [Releases do jose](https://github.com/panva/jose/releases) · [Supertest](https://github.com/forwardemail/supertest)

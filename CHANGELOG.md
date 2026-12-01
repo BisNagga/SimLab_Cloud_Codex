@@ -3,6 +3,7 @@
 ## 0.2.0 — Core em desenvolvimento
 
 - C01 introduz PostgreSQL 17, o pacote `@simlab/db`, a primeira migração versionada, fixtures sintéticas e testes de integração em base descartável.
+- C02 introduz validação OIDC de access tokens, leitura e edição do próprio perfil, RBAC persistido e testes HTTP de isolamento entre titulares.
 - A manutenção individual mantém a `main` protegida, com pull request e CI obrigatórios. [ADR 0003](docs/adr/0003-integracao-projeto-individual.md)
 
 ## 0.1.0 — Foundation

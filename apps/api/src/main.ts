@@ -1,4 +1,5 @@
 import { createApp } from "./app";
+import { readOidcConfig } from "./auth";
 
 async function bootstrap(): Promise<void> {
   const host = process.env.API_HOST?.trim() || "127.0.0.1";
@@ -8,11 +9,17 @@ async function bootstrap(): Promise<void> {
     throw new Error("API_PORT inválida.");
   }
 
-  const app = await createApp();
+  const app = await createApp(undefined, {
+    databaseUrl: process.env.SIMLAB_DATABASE_URL?.trim(),
+    oidc: readOidcConfig(),
+  });
+  app.enableShutdownHooks();
   await app.listen(port, host);
 }
 
 void bootstrap().catch(() => {
-  console.error("Falha ao iniciar a API. Verifique API_HOST e API_PORT.");
+  console.error(
+    "Falha ao iniciar a API. Verifique configurações de rede, banco e OIDC.",
+  );
   process.exitCode = 1;
 });
