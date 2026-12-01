@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v[0-9]*"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verificações do projeto
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Obter código e histórico
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verificar segredos
+        shell: bash
+        run: |
+          tool_dir="$(mktemp -d)"
+          archive="$tool_dir/gitleaks.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 --output "$archive" \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          printf '%s  %s\n' '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb' "$archive" |
+            sha256sum --check --strict
+          tar -xzf "$archive" -C "$tool_dir" gitleaks
+          "$tool_dir/gitleaks" dir --no-banner --redact --ignore-gitleaks-allow .
+          "$tool_dir/gitleaks" git --no-banner --redact --ignore-gitleaks-allow \
+            --log-opts='--all --full-history --diff-merges=first-parent' .
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+
+      - name: Instalar dependências fixadas
+        run: |
+          corepack enable
+          pnpm --version
+          pnpm install --frozen-lockfile
+
+      - name: Auditar dependências
+        run: pnpm audit --audit-level high
+
+      - name: Verificar formatação
+        run: pnpm format:check
+
+      - name: Executar lint
+        run: pnpm lint
+
+      - name: Verificar tipos
+        run: pnpm typecheck
+
+      - name: Executar testes
+        run: pnpm test
+
+      - name: Compilar aplicações
+        run: pnpm build
+
+      - name: Gerar SBOM CycloneDX
+        shell: bash
+        env:
+          SYFT_CHECK_FOR_APP_UPDATE: "false"
+        run: |
+          tool_dir="$(mktemp -d)"
+          archive="$tool_dir/syft.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 --output "$archive" \
+            https://github.com/anchore/syft/releases/download/v1.57.2/syft_1.57.2_linux_amd64.tar.gz
+          printf '%s  %s\n' 'ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b' "$archive" |
+            sha256sum --check --strict
+          tar -xzf "$archive" -C "$tool_dir" syft
+          sbom="$RUNNER_TEMP/simlab-cloud.cdx.json"
+          "$tool_dir/syft" scan file:pnpm-lock.yaml --output "cyclonedx-json=$sbom" \
+            --source-name simlab-cloud --source-version "$(node -p "require('./package.json').version")"
+          jq -e '.bomFormat == "CycloneDX" and any(.components[]; .name == "next") and any(.components[]; .name == "@nestjs/core")' "$sbom"
+
+      - name: Guardar SBOM da revisão
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: simlab-cloud-sbom-${{ github.sha }}
+          path: ${{ runner.temp }}/simlab-cloud.cdx.json
+          if-no-files-found: error
