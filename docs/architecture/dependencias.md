@@ -53,3 +53,12 @@ A revisão técnica de C01 usou os metadados das versões exatas, o lockfile e a
 | `@types/supertest` | 7.2.1  | MIT     | Tipagem dos testes HTTP                                 |
 
 A API usa o pacote interno `@simlab/db` via `workspace:*` e Drizzle ORM 0.45.4 para consultar perfis. As versões exatas e as licenças foram conferidas no registro. [Releases do jose](https://github.com/panva/jose/releases) · [Supertest](https://github.com/forwardemail/supertest)
+
+## Adições da v0.2.0 — C03
+
+| Componente        | Versão | Licença | Justificativa                                                    |
+| ----------------- | ------ | ------- | ---------------------------------------------------------------- |
+| Zod               | 4.6.7  | MIT     | Validação da configuração e contratos tipados de entrada e saída |
+| `@nestjs/swagger` | 11.4.8 | MIT     | Introspecção de rotas do NestJS na geração de OpenAPI            |
+
+A versão de Swagger declara compatibilidade com NestJS 11. O gerador usa os schemas compartilhados via `workspace:*`. A instalação não habilita scripts de build de transitivas, como a coleta do pacote `@scarf/scarf`. [Zod e JSON Schema](https://zod.dev/json-schema) · [NestJS OpenAPI](https://docs.nestjs.com/openapi/introduction)

@@ -51,6 +51,21 @@ Para habilitar `/api/v1/me`, exporte `SIMLAB_OIDC_ISSUER`, `SIMLAB_OIDC_AUDIENCE
 
 Envie um access token JWT RS256 do tipo `at+jwt` para a audiência da API no cabeçalho `Authorization: Bearer <token>`. `GET /api/v1/me` devolve o perfil do titular autenticado. `PATCH /api/v1/me` aceita `displayName` ou `locale`. O identificador e os papéis do perfil são definidos pelo servidor. O subject do token vincula o perfil ao titular. As rotas de saúde continuam disponíveis no modo local básico.
 
+## Contrato e catálogo
+
+A API registra um UUID de correlação por requisição no cabeçalho `X-Request-ID`. As falhas retornam `code`, `message` e `request_id`. A configuração da API é validada no início do processo. Os exemplos de configuração estão no [`.env.example`](.env.example).
+
+Com o PostgreSQL configurado, `GET /api/v1/lessons` lista aulas com revisão publicada. O catálogo é ordenado por slug e usa `page` e `limit`, com padrões de 1 e 20. O limite máximo é 50. `GET /api/v1/lessons/:slug` devolve o conteúdo publicado mais recente.
+
+```sh
+curl 'http://127.0.0.1:3001/api/v1/lessons?page=1&limit=20'
+pnpm contracts:generate
+pnpm build
+pnpm contracts:check
+```
+
+O [OpenAPI gerado](docs/api/openapi.json) descreve o contrato do Core. A geração compara as rotas reais do NestJS com as operações documentadas. A CI verifica divergência do arquivo versionado após o build.
+
 ## Verificações
 
 ```sh
@@ -74,6 +89,8 @@ pnpm audit --audit-level high
 - [`apps/web`](apps/web) contém a interface Next.js App Router.
 - [`apps/api`](apps/api) contém a API modular NestJS.
 - [`packages/db`](packages/db) contém o schema, migrações e fixtures sintéticas.
+- [`packages/config`](packages/config) valida o ambiente da API.
+- [`packages/contracts`](packages/contracts) disponibiliza os contratos da API.
 - [`docs/adr`](docs/adr) registra decisões arquiteturais.
 - [`docs/releases`](docs/releases) registra evidências e critérios de aceite.
 

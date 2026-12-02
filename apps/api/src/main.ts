@@ -1,18 +1,9 @@
+import { readApiConfig } from "@simlab/config";
 import { createApp } from "./app";
-import { readOidcConfig } from "./auth";
 
 async function bootstrap(): Promise<void> {
-  const host = process.env.API_HOST?.trim() || "127.0.0.1";
-  const port = Number(process.env.API_PORT ?? "3001");
-
-  if (!Number.isInteger(port) || port < 1 || port > 65535) {
-    throw new Error("API_PORT inválida.");
-  }
-
-  const app = await createApp(undefined, {
-    databaseUrl: process.env.SIMLAB_DATABASE_URL?.trim(),
-    oidc: readOidcConfig(),
-  });
+  const { host, port, databaseUrl, oidc } = readApiConfig();
+  const app = await createApp(undefined, { databaseUrl, oidc });
   app.enableShutdownHooks();
   await app.listen(port, host);
 }

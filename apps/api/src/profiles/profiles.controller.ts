@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -6,9 +7,9 @@ import {
   Patch,
   UseGuards,
 } from "@nestjs/common";
+import { ProfilePreferencesSchema, type Profile } from "@simlab/contracts";
 import { CurrentIdentity, OidcAuthGuard, type Identity } from "../auth";
-import { parseProfilePreferences } from "./profile-preferences";
-import { ProfilesService, type Profile } from "./profiles.service";
+import { ProfilesService } from "./profiles.service";
 
 @Controller("api/v1/me")
 @UseGuards(OidcAuthGuard)
@@ -27,9 +28,10 @@ export class ProfilesController {
     @CurrentIdentity() identity: Identity,
     @Body() body: unknown,
   ): Promise<Profile> {
-    return this.profiles.getOrUpdateProfile(
-      identity.subject,
-      parseProfilePreferences(body),
-    );
+    const preferences = ProfilePreferencesSchema.safeParse(body);
+    if (!preferences.success) {
+      throw new BadRequestException("Preferências de perfil inválidas.");
+    }
+    return this.profiles.getOrUpdateProfile(identity.subject, preferences.data);
   }
 }

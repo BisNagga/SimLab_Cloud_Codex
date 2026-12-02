@@ -7,23 +7,16 @@ import {
   type OnModuleDestroy,
 } from "@nestjs/common";
 import {
-  createDatabase,
-  roleAssignments,
-  userProfiles,
-  type profileRole,
-} from "@simlab/db";
+  ProfileSchema,
+  type Profile,
+  type ProfilePreferences,
+  type ProfileRole,
+} from "@simlab/contracts";
+import { createDatabase, roleAssignments, userProfiles } from "@simlab/db";
 import { and, eq, isNull } from "drizzle-orm";
-import type { ProfilePreferences } from "./profile-preferences";
 
 export const PROFILES_DATABASE_URL = Symbol("PROFILES_DATABASE_URL");
-export type ProfileRole = (typeof profileRole.enumValues)[number];
-
-export interface Profile {
-  id: string;
-  displayName: string | null;
-  locale: string;
-  roles: ProfileRole[];
-}
+export type { ProfileRole };
 
 const profileFields = {
   id: userProfiles.id,
@@ -101,12 +94,12 @@ export class ProfilesService implements OnModuleDestroy {
           .where(eq(roleAssignments.userId, current.id))
           .orderBy(roleAssignments.role);
 
-        return {
+        return ProfileSchema.parse({
           id: details.id,
           displayName: details.displayName,
           locale: details.locale,
           roles: roles.map(({ role }) => role),
-        };
+        });
       }),
     );
   }

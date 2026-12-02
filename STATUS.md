@@ -1,14 +1,14 @@
 # Status do projeto
 
 Versão alvo: 0.2.0
-Status: em desenvolvimento
-Última tarefa: C02, identidade, perfil e autorização validados localmente.
+Status: candidato local validado. CI hospedada pendente.
+Última tarefa: C03, configuração, erros, OpenAPI e paginação aprovados localmente.
 
 ## Tarefas
 
 - [x] C01 — schema, migrações, PostgreSQL 17 isolado e fixtures sintéticas.
 - [x] C02 — identidade OIDC de teste, perfil mínimo, RBAC e autorização por objeto.
-- [ ] C03 — configuração, erros, request IDs, OpenAPI e paginação.
+- [x] C03 — configuração, erros, request IDs, OpenAPI e paginação.
 
 ## Evidências de C01
 
@@ -26,6 +26,13 @@ Status: em desenvolvimento
 - `pnpm test:integration` aprovou 17 testes em PostgreSQL 17.12 isolado. Foram 5 de banco e 12 de identidade e autorização via HTTP real e JWKS sintético. A primeira execução unitária usava um filtro amplo e descobriu a integração sem as variáveis de banco. O filtro explícito corrigiu a separação entre as suítes.
 - A API compilada também foi exercitada com JWT sintético, provisionamento concorrente e RBAC. `pnpm audit` e `pnpm audit --audit-level high` passaram sem achados. O Syft gerou a SBOM local CycloneDX 1.7 com 620 componentes.
 - As decisões de identidade e privacidade estão no [ADR 0005](docs/adr/0005-identidade-core.md). A execução hospedada de Core permanece pendente.
+
+## Evidências de C03
+
+- `pnpm install --frozen-lockfile` em cópia limpa preservou o lockfile com SHA-256 `9998f35bb4326ba759950ee3a3dfebe0d1c70221329b2f36a6762e9108f0a34f`. Passaram `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm build`, 36 testes regulares e 32 de integração com PostgreSQL 17.12.
+- `pnpm contracts:generate` gerou OpenAPI 3.0.4 com cinco caminhos e seis operações. Um teste detectou defaults de paginação ausentes no artefato gerado. A correção deixou os defaults no schema de entrada e a suíte inteira passou após a regeneração.
+- `pnpm contracts:check` passou sobre o artefato versionado e rejeitou uma alteração proposital em cópia temporária. Swagger Parser 13.1.0 validou o documento de forma independente.
+- `pnpm audit` e `pnpm audit --audit-level high` passaram sem achados. O actionlint aprovou o workflow atualizado, e o Syft gerou SBOM local CycloneDX 1.7 com 628 componentes. [Evidências da v0.2.0](docs/releases/0.2.0.md)
 
 ## Foundation v0.1.0 — aprovada e integrada
 
@@ -58,6 +65,6 @@ Status: em desenvolvimento
 
 Meta registrada no Codex — evoluir até a v1.0.0 na ordem do [roadmap](ROADMAP.md), com os critérios de aceite e as evidências de cada versão.
 
-Ao receber `continuar`, reler este arquivo e `git status --short --branch`. Na branch local `core/c01`, retomar pela C03 — validação da configuração, erros e request IDs, OpenAPI e paginação padrão. A v0.2.0 será aprovada quando C03 e o gate da versão estiverem verificados.
+Ao receber `continuar`, reler este arquivo e `git status --short --branch`. O candidato Core está na branch local `core/c01`. Falta autorização para enviar o código ao repositório público, abrir o PR da v0.2.0 e validar a CI hospedada. Iniciar A01 da v0.3.0 depois do gate do Core.
 
 Veja [as evidências da Foundation](docs/releases/0.1.0.md).

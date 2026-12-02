@@ -1,6 +1,7 @@
 import { type DynamicModule, Module } from "@nestjs/common";
 import { AuthModule, type OidcConfig } from "./auth";
 import { HealthController } from "./health/health.controller";
+import { LessonsModule } from "./lessons/lessons.module";
 import { ProfilesModule } from "./profiles";
 
 export interface AppConfig {
@@ -17,11 +18,12 @@ export class AppModule {
 
     return {
       module: AppModule,
-      imports: [
-        config.databaseUrl
-          ? ProfilesModule.configure(config.databaseUrl, auth)
-          : auth,
-      ],
+      imports: config.databaseUrl
+        ? [
+            ProfilesModule.configure(config.databaseUrl, auth),
+            LessonsModule.configure(config.databaseUrl),
+          ]
+        : [auth],
     };
   }
 }

@@ -16,7 +16,9 @@
     "db:seed": "pnpm --filter @simlab/db --fail-if-no-match run db:seed",
     "build": "pnpm -r run build",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "contracts:generate": "pnpm --filter @simlab/api... --fail-if-no-match run build && pnpm --filter @simlab/api --fail-if-no-match run contracts:generate",
+    "contracts:check": "pnpm --filter @simlab/api --fail-if-no-match run contracts:check"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

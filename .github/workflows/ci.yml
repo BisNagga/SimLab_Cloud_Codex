@@ -90,6 +90,9 @@ jobs:
       - name: Compilar aplicações
         run: pnpm build
 
+      - name: Verificar contrato OpenAPI
+        run: pnpm contracts:check
+
       - name: Gerar SBOM CycloneDX
         shell: bash
         env:
