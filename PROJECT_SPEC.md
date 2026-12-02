@@ -186,7 +186,7 @@ Cenários são hipóteses para planejamento, não previsão de tráfego. A v1.0 
 
 ## 11. Engenharia, CI/CD e custos
 
-CI em pull requests: instalação frozen lockfile, lint, typecheck, testes unitários, integração com banco isolado, build, validação de contratos, varredura de segurança e Terraform validate quando aplicável. E2E em staging e teste de migrações antes de release. Branch principal protegida, revisões obrigatórias, tags SemVer, artefatos imutáveis e changelog. Deploy para ambientes que geram custos e produção exige aprovação explícita do responsável. Não aplicar Terraform destrutivo automaticamente.
+CI em pull requests: instalação frozen lockfile, lint, typecheck, testes unitários, integração com banco isolado, build, validação de contratos, varredura de segurança e Terraform validate quando aplicável. E2E em staging e teste de migrações antes de release. Branch principal protegida, pull request e CI obrigatórios, tags SemVer, artefatos imutáveis e changelog. Na fase de manutenção individual, a contagem de aprovações exigidas é zero. Com colaboradores, volta a ser obrigatória a revisão. Veja o [ADR 0003](docs/adr/0003-integracao-projeto-individual.md). Deploy para ambientes que geram custos e produção exige aprovação explícita do responsável. Não aplicar Terraform destrutivo automaticamente.
 
 Migrações compatíveis com a versão anterior quando necessário (expand/contract). Rollback de aplicação usa artefato anterior; alterações de banco devem ter plano próprio e restauração testada. Usar backups e ensaio de recuperação; não afirmar que toda migração é reversível.
 
